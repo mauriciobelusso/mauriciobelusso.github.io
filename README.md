@@ -7,6 +7,8 @@ O currículo fica em [mauriciobelusso.dev](https://mauriciobelusso.dev).
 
 ## Local
 
+Use Ruby 3.3, como no ambiente de build do GitHub Pages.
+
 ```bash
 bundle install
 bundle exec jekyll serve
