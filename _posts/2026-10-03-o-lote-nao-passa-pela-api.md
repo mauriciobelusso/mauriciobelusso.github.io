@@ -5,10 +5,10 @@ date: 2026-10-03
 tags:
   - Restrição de Crédito
   - SQS
-excerpt: Anotações de crédito, até 300 mil CPFs e CNPJs numa execução, saem por outbox para o SQS. O worker usa inbox, e a API continua disponível.
+excerpt: Anotações de crédito, em volumes de centenas de milhares de registros, saem por outbox para o SQS. O worker usa inbox, e a API continua disponível.
 ---
 
-Anotações de crédito chegam a 300 mil CPFs e CNPJs numa execução. Esse volume não cabe num pedido HTTP: o pedido passa do tempo do gateway, o cliente tenta de novo e reenvia o que já tinha andado, e o pico aparece como tráfego da API.
+Anotações de crédito chegam a centenas de milhares de registros (CPF/CNPJ) numa execução. Esse volume não cabe num pedido HTTP: o pedido passa do tempo do gateway, o cliente tenta de novo e reenvia o que já tinha andado, e o pico aparece como tráfego da API.
 
 Por isso a API só aceita o trabalho e responde. O lote pode demorar, repetir ou falhar, e a thread do pedido não espera por isso.
 
@@ -59,4 +59,4 @@ O que falha sempre, mesmo com esse tempo, sai da fila principal. Um item ruim n�
 
 No lugar de `TENTATIVAS` entra o número inteiro medido para aquele item: quantas falhas ele pode ter antes de sair da fila principal.
 
-Com a API só aceitando o trabalho e o lote andando nessa fila, são 300 mil registros numa execução, e a API continua disponível.
+Com a API só aceitando o trabalho e o lote andando nessa fila, são centenas de milhares de registros numa execução, e a API continua disponível.
