@@ -5,10 +5,10 @@ date: 2026-10-05
 tags:
   - Virtual Threads (Loom)
   - Java 25
-excerpt: O JEP 491, incluído no Java 25 LTS, tirou o pinning de dentro do synchronized. A CPU média caiu de 100 para 30 mcores, e a memória de 1,3 GB para 900 MB.
+excerpt: Do Java 8 ao Java 25 LTS, o JEP 491 removeu o pinning causado por synchronized. No ambiente, as medições conjuntas registraram CPU de 100 para 30 mcores e memória de 1,3 GB para 900 MB.
 ---
 
-A migração levou os microsserviços do Java 8 ao Java 25 LTS, e o trabalho que bloqueia passou para virtual threads. A CPU média caiu de 100 para 30 mcores. A memória caiu de 1,3 GB para 900 MB.
+A migração levou os microsserviços do Java 8 ao Java 25 LTS, e o trabalho que bloqueia passou para virtual threads.
 
 A queda só se sustenta se a virtual thread soltar o carrier quando bloqueia. O carrier é a thread de plataforma em que a virtual thread está montada. No Java 21, entrar num bloco `synchronized` prendia a virtual thread a esse carrier. Se, dentro do bloco, ela espera rede ou outra thread, o carrier não volta ao escalonador: sobra virtual thread parada e thread de plataforma ocupada, e a latência não cai o quanto o modelo promete.
 
@@ -34,4 +34,4 @@ No Java 25, o evento JFR abaixo vem ligado por padrão, com limite de 20 ms. Ele
 jdk.VirtualThreadPinned
 ```
 
-Com o carrier solto no `synchronized`, a memória medida junto com a CPU depois da migração foi de 1,3 GB para 900 MB. A diferença de 400 MB não se explica só pelo fim desse travamento, porque a medição olhou heap e CPU juntos. Aumentar o pool de threads de plataforma teria dado concorrência com mais pilha. No Java 25, a virtual thread devolve o carrier quando o bloqueio acaba, e é essa devolução que sustenta os dois números.
+Depois da migração, as medições no ambiente registraram juntas a queda da CPU média de 100 para 30 mcores e da memória de 1,3 GB para 900 MB. O fim do pinning explica a liberação do carrier ao bloquear em `synchronized`, mas não atribuo a redução de memória exclusivamente a isso: CPU e memória foram medidas juntas. Aumentar o pool de threads de plataforma teria dado concorrência com mais pilha. No Java 25, a virtual thread devolve o carrier quando o bloqueio acaba.
