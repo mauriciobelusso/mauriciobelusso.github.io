@@ -5,10 +5,10 @@ date: 2026-10-04
 tags:
   - Profiling
   - EKS
-excerpt: Não dava para ver qual operação derrubava o pod. O profiling no Java mostrou alguns problemas; o do Datadog apontou o endpoint. Um F5 carregava a collection inteira para filtrar em memória. Coube em 1 pod; ficaram 2, porque é produção.
+excerpt: Doze pods de 3 GB passaram a 2 de 1,3 GB depois que o filtro saiu da memória e foi para a query. Coube em 1 pod; ficaram 2 por redundância de produção.
 ---
 
-A API transacional estava em 12 pods, com 3 GB de RAM cada um. O pod caía, e a resposta tinha sido aumentar a capacidade. Não dava para medir como ele caía, porque não se sabia qual operação derrubava.
+A API transacional estava em 12 pods, com 3 GB de RAM cada um: 36 GB reservados. O pod caía, e a resposta tinha sido aumentar a capacidade. Não dava para medir como ele caía, porque não se sabia qual operação derrubava.
 
 O profiling no Java já mostrou certos problemas. Não bastou para apontar a operação. O profiling no Datadog deu esse direcionamento: o endpoint que gerava a maior carga contra a API.
 
@@ -31,13 +31,12 @@ O mesmo filtro, colocado na query, não traz essa collection para o pod:
 return repositorio.buscar(filtro);
 ```
 
-Localmente não havia massa para simular esse volume. Em produção, o F5 bastava, e o estrago era enorme para um filtro fora da query. Com o filtro na query, a API passou a caber em 1 pod de 1,5 GB. Ficaram 2, porque é produção. O OutOfMemory parou.
+Localmente não havia massa para simular esse volume. Em produção, o F5 bastava, e o estrago era enorme para um filtro fora da query. Com o filtro na query, a API passou a caber em 1 pod de 1,3 GB. Ficaram 2 por redundância de produção, com 2,6 GB reservados. O OutOfMemory parou.
 
 | | Antes | Depois |
 | --- | --- | --- |
 | Pods | 12 | 2 |
-| RAM por pod | 3 GB | 1,5 GB |
-| RAM reservada | 36 GB | 3 GB |
-| Compute no EKS | | −85% |
+| RAM por pod | 3 GB | 1,3 GB |
+| RAM reservada | 36 GB | 2,6 GB |
 
-A tabela é o que ficou no ar: 2 pods, não o 1 em que já cabia. Os 85% são a queda do custo de compute desse serviço no EKS, não a conta da RAM. A memória reservada cai de 36 GB, que são 12 vezes 3 GB, para 3 GB, que são 2 vezes 1,5 GB. Essa queda de reserva é maior que 85%. O número ainda depende de como o pod cabe no node, do request de CPU e do que mais divide a máquina.
+O filtro em memória foi substituído por uma query no banco. Assim, coube em 1 pod; a produção ficou com 2 por redundância.

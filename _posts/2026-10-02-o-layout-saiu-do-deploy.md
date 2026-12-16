@@ -4,7 +4,7 @@ title: O layout saiu do deploy
 date: 2026-10-02
 tags:
   - Autonomia Operacional
-excerpt: Documentos de notificação levavam semanas porque cada layout era código e deploy. A operação passou a publicar o modelo, e o motor substitui as variáveis.
+excerpt: A operação publica layouts de notificação sem alteração de código nem deploy; o motor substitui as variáveis do modelo.
 ---
 
 Documentos de notificação levavam semanas para mudar, porque cada layout novo era código: passava por revisão e só saía num deploy.
@@ -31,4 +31,4 @@ gerarArquivo(texto);
 ```
 {% endraw %}
 
-Com o texto fora do deploy, o prazo medido foi de semanas para a publicação na hora. Isso vale para o documento de notificação, não para qualquer arquivo da empresa.
+Agora, a operação publica layouts de notificação sem alteração de código nem deploy. O motor continua substituindo as variáveis do modelo; esse fluxo vale para o documento de notificação, não para qualquer arquivo da empresa.
