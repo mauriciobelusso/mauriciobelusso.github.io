@@ -5,16 +5,16 @@ date: 2026-10-04
 tags:
   - Profiling
   - EKS
-excerpt: Doze pods de 3 GB passaram a 2 de 1,3 GB depois que o filtro saiu da memória e foi para a query. Coube em 1 pod; ficaram 2 por redundância de produção.
+excerpt: A linha de base era 2 pods. Doze de 3 GB foram contenção temporária até corrigir o filtro em memória; a API estabilizou em 2 pods de 1,3 GB.
 ---
 
-A API transacional estava em 12 pods, com 3 GB de RAM cada um: 36 GB reservados. O pod caía, e a resposta tinha sido aumentar a capacidade. Não dava para medir como ele caía, porque não se sabia qual operação derrubava.
+A linha de base inicial da API transacional era 2 pods. Quando os pods começaram a cair, 12 pods de 3 GB cada (36 GB reservados) foram uma contenção temporária enquanto isolávamos o tráfego e procurávamos a causa raiz.
 
-O profiling no Java já mostrou certos problemas. Não bastou para apontar a operação. O profiling no Datadog deu esse direcionamento: o endpoint que gerava a maior carga contra a API.
+O profiling Java expôs o problema de memória, e o Datadog apontou o endpoint responsável pela maior carga contra a API.
 
-Esse endpoint era a tela do gerente. Bastava um F5. A tela carregava a collection inteira em memória para filtrar.
+Esse endpoint era a tela do gerente. Bastava um F5 para a tela carregar a collection inteira em memória e filtrá-la. O filtro em memória, em vez de fazer parte da query, era a causa raiz.
 
-O filtro estava em memória, no lugar da query que vai ao banco. Quando a collection voltava, já tinha sobrecarregado o banco. O pod então tentava deserializar tudo e morria.
+Quando a collection voltava, o pod tentava desserializar tudo e morria.
 
 O formato abaixo não é a linha que estava no ar. É o filtro correndo depois que o banco já devolveu a collection:
 
@@ -31,7 +31,7 @@ O mesmo filtro, colocado na query, não traz essa collection para o pod:
 return repositorio.buscar(filtro);
 ```
 
-Localmente não havia massa para simular esse volume. Em produção, o F5 bastava, e o estrago era enorme para um filtro fora da query. Com o filtro na query, a API passou a caber em 1 pod de 1,3 GB. Ficaram 2 por redundância de produção, com 2,6 GB reservados. O OutOfMemory parou.
+Localmente não havia massa para simular esse volume. Em produção, o F5 bastava para reproduzir o problema. Com o filtro na query, a API estabilizou em 1 pod de 1,3 GB; ficaram 2 por redundância de produção, com 2,6 GB reservados. O OutOfMemory parou.
 
 | | Antes | Depois |
 | --- | --- | --- |
@@ -39,4 +39,4 @@ Localmente não havia massa para simular esse volume. Em produção, o F5 bastav
 | RAM por pod | 3 GB | 1,3 GB |
 | RAM reservada | 36 GB | 2,6 GB |
 
-O filtro em memória foi substituído por uma query no banco. Assim, coube em 1 pod; a produção ficou com 2 por redundância.
+O filtro em memória foi substituído por uma query no banco. A API cabia em 1 pod; a produção ficou com 2 por redundância.

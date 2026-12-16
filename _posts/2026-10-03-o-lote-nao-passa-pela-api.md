@@ -5,7 +5,7 @@ date: 2026-10-03
 tags:
   - Restrição de Crédito
   - SQS
-excerpt: Anotações de crédito, em volumes de centenas de milhares de registros, saem por outbox para o SQS. O worker usa inbox, e a API continua disponível.
+excerpt: Anotações de crédito, em volumes de centenas de milhares de registros, saem por outbox para o SQS. O worker usa inbox, retry e DLQ.
 ---
 
 Anotações de crédito chegam a centenas de milhares de registros (CPF/CNPJ) numa execução. Esse volume não cabe num pedido HTTP: o pedido passa do tempo do gateway, o cliente tenta de novo e reenvia o que já tinha andado, e o pico aparece como tráfego da API.
@@ -48,7 +48,7 @@ void consumir(String id, Mensagem mensagem) {
 
 Essa segunda entrega também acontece quando a mensagem volta antes de o worker terminar. O tempo de visibilidade cobre o pior processamento daquele item. Se a mensagem volta enquanto o worker ainda trabalha, dois workers pegam o mesmo documento. O número desse tempo é o medido para o item, não um padrão copiado.
 
-O que falha sempre, mesmo com esse tempo, sai da fila principal. Um item ruim não pode segurar o lote. Depois das tentativas, a mensagem vai para uma fila morta:
+O que falha sempre, mesmo com esse tempo, sai da fila principal. Um item ruim não pode segurar o lote. Depois das tentativas de retry, a mensagem vai para uma fila morta (DLQ):
 
 ```json
 {
@@ -57,6 +57,6 @@ O que falha sempre, mesmo com esse tempo, sai da fila principal. Um item ruim n�
 }
 ```
 
-No lugar de `TENTATIVAS` entra o número inteiro medido para aquele item: quantas falhas ele pode ter antes de sair da fila principal.
+No lugar de `TENTATIVAS` entra o número inteiro medido para aquele item: quantas tentativas de retry ele pode ter antes de sair da fila principal.
 
 Com a API só aceitando o trabalho e o lote andando nessa fila, são centenas de milhares de registros numa execução, e a API continua disponível.
