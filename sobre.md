@@ -4,7 +4,7 @@ title: Sobre
 permalink: /sobre/
 ---
 
-Trabalho com arquitetura e sistemas distribuídos, e é sobre isso que escrevo, em português. Meu inglês é intermediário, B1–B2.
+Trabalho com arquitetura e sistemas distribuídos, e é sobre isso que escrevo, em português.
 
 Se o assunto for arquitetura ou o que está em produção, estou aberto a conversar.
 

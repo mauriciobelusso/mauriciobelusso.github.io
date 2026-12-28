@@ -46,7 +46,7 @@ void consumir(String id, Mensagem mensagem) {
 
 `registrar` grava o id. Se ele já existe, a anotação não roda de novo. O id é único: se dois workers chegam juntos, um confirma e o outro falha nessa gravação. Se o processo morre depois da confirmação e antes de apagar, a fila entrega de novo e o inbox segura a repetição.
 
-Essa segunda entrega também acontece quando a mensagem volta antes de o worker terminar. O tempo de visibilidade cobre o pior processamento daquele item. Se a mensagem volta enquanto o worker ainda trabalha, dois workers pegam o mesmo documento. O número desse tempo é o medido para o item, não um padrão copiado.
+Essa segunda entrega também acontece quando a mensagem volta antes de o worker terminar. O tempo de visibilidade cobre o pior processamento daquele item. Se a mensagem volta enquanto o worker ainda trabalha, dois workers pegam o mesmo documento. Esse tempo sai da medição do próprio item.
 
 O que falha sempre, mesmo com esse tempo, sai da fila principal. Um item ruim não pode segurar o lote. Depois das tentativas de retry, a mensagem vai para uma fila morta (DLQ):
 

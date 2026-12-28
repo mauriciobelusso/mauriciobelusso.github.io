@@ -5,10 +5,10 @@ date: 2026-10-04
 tags:
   - Profiling
   - EKS
-excerpt: A linha de base era 2 pods. Doze de 3 GB foram contenção temporária até corrigir o filtro em memória; a API estabilizou em 2 pods de 1,3 GB.
+excerpt: Um F5 na tela do gerente carregava a collection inteira em memória. Com o filtro na query, a API voltou de 12 para 2 pods.
 ---
 
-A linha de base inicial da API transacional era 2 pods. Quando os pods começaram a cair, 12 pods de 3 GB cada (36 GB reservados) foram uma contenção temporária enquanto isolávamos o tráfego e procurávamos a causa raiz.
+A API transacional rodava em 2 pods. Quando eles começaram a cair, subimos para 12, de 3 GB cada, para segurar a produção enquanto isolávamos o tráfego e procurávamos a causa.
 
 O profiling Java expôs o problema de memória, e o Datadog apontou o endpoint responsável pela maior carga contra a API.
 
@@ -16,7 +16,7 @@ Esse endpoint era a tela do gerente. Bastava um F5 para a tela carregar a collec
 
 Quando a collection voltava, o pod tentava desserializar tudo e morria.
 
-O formato abaixo não é a linha que estava no ar. É o filtro correndo depois que o banco já devolveu a collection:
+Simplificando, o filtro rodava depois que o banco já tinha devolvido tudo:
 
 ```java
 List<Registro> todos = repositorio.buscarTodos();
@@ -31,12 +31,11 @@ O mesmo filtro, colocado na query, não traz essa collection para o pod:
 return repositorio.buscar(filtro);
 ```
 
-Localmente não havia massa para simular esse volume. Em produção, o F5 bastava para reproduzir o problema. Com o filtro na query, a API estabilizou em 1 pod de 1,3 GB; ficaram 2 por redundância de produção, com 2,6 GB reservados. O OutOfMemory parou.
+Localmente não havia massa para simular esse volume. Em produção, o F5 bastava para reproduzir o problema. Com o filtro na query, o OutOfMemory parou e a API voltou para 2 pods de 3 GB. Cada um usa 1,3 GB. Um já daria conta; o segundo é redundância.
 
 | | Antes | Depois |
 | --- | --- | --- |
 | Pods | 12 | 2 |
-| RAM por pod | 3 GB | 1,3 GB |
-| RAM reservada | 36 GB | 2,6 GB |
-
-O filtro em memória foi substituído por uma query no banco. A API cabia em 1 pod; a produção ficou com 2 por redundância.
+| RAM reservada por pod | 3 GB | 3 GB |
+| RAM reservada total | 36 GB | 6 GB |
+| RAM em uso total | — | 2,6 GB |

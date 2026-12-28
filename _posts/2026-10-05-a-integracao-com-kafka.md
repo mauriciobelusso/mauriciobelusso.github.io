@@ -112,4 +112,4 @@ Quem só consome não recebe escrita. Recebe leitura no tópico e o grupo dele:
 }
 ```
 
-O que ainda falta medir segue dessa conta: se Kafka vale a pena neste processo é se ele aguenta repetição sem duplicar efeito, com essa permissão e não com acesso ao cluster inteiro. Esse valor ainda não está medido.
+O próximo passo é medir se o Kafka se paga neste processo.

@@ -5,16 +5,16 @@ date: 2026-10-05
 tags:
   - Virtual Threads (Loom)
   - Java 25
-excerpt: Do Java 8 ao Java 25 LTS, o JEP 491 removeu o pinning causado por synchronized. No ambiente, as medições conjuntas registraram CPU de 100 para 30 mcores e memória de 1,3 GB para 900 MB.
+excerpt: 'Do Java 17 ao 25, com virtual threads: CPU de 100 para 30 mcores, memória de 1,3 GB para 900 MB e um synchronized que parou de prender o carrier.'
 ---
 
-A migração levou os microsserviços do Java 8 ao Java 25 LTS, e o trabalho que bloqueia passou para virtual threads.
+Levamos os microsserviços do Java 17 ao Java 25 LTS e passamos para virtual threads o trabalho que bloqueia.
 
-A queda só se sustenta se a virtual thread soltar o carrier quando bloqueia. O carrier é a thread de plataforma em que a virtual thread está montada. No Java 21, entrar num bloco `synchronized` prendia a virtual thread a esse carrier. Se, dentro do bloco, ela espera rede ou outra thread, o carrier não volta ao escalonador: sobra virtual thread parada e thread de plataforma ocupada, e a latência não cai o quanto o modelo promete.
+Virtual thread só compensa se soltar o carrier quando bloqueia. O carrier é a thread de plataforma em que a virtual thread está montada. No Java 21, entrar num bloco `synchronized` prendia a virtual thread a esse carrier. Se, dentro do bloco, ela espera rede ou outra thread, o carrier não volta ao escalonador: sobra virtual thread parada e thread de plataforma ocupada, e a latência não cai o quanto o modelo promete.
 
 O JEP 491, entregue no JDK 24 e incluído no Java 25 LTS, remove o pinning causado por `synchronized`: a virtual thread adquire e solta o monitor sem prender o carrier. `Object.wait()` dentro do `synchronized` também solta o carrier. Não foi preciso trocar o monitor por `ReentrantLock`. O que ainda prende o carrier é chamada nativa, ou uma função de fora da JVM que volta para o Java e bloqueia.
 
-Por isso o código continua este, vindo do Java 8: um monitor em volta de uma chamada que bloqueia. No Java 21, `chamar()` segura o carrier. No Java 25, o carrier fica livre enquanto a chamada espera. A troca de versão é o que permitiu a queda de CPU.
+O código nem precisou mudar: continua um monitor em volta de uma chamada que bloqueia. No Java 21, `chamar()` segura o carrier; no 25, ele fica livre durante a espera.
 
 ```java
 synchronized (lock) {
@@ -34,4 +34,4 @@ No Java 25, o evento JFR abaixo vem ligado por padrão, com limite de 20 ms. Ele
 jdk.VirtualThreadPinned
 ```
 
-Depois da migração, as medições no ambiente registraram juntas a queda da CPU média de 100 para 30 mcores e da memória de 1,3 GB para 900 MB. O fim do pinning explica a liberação do carrier ao bloquear em `synchronized`, mas não atribuo a redução de memória exclusivamente a isso: CPU e memória foram medidas juntas. Aumentar o pool de threads de plataforma teria dado concorrência com mais pilha. No Java 25, a virtual thread devolve o carrier quando o bloqueio acaba.
+Depois da migração, a CPU média caiu de 100 para 30 mcores e a memória, de 1,3 GB para 900 MB. O resultado é do pacote: a JVM nova e as virtual threads entraram juntas.
