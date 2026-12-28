@@ -1,0 +1,29 @@
+---
+layout: null
+permalink: /llms.txt
+---
+# Blog de Mauricio Belusso
+
+> Artigos em português sobre arquitetura e sistemas distribuídos, escritos por Mauricio Belusso.
+
+## Posts
+{% for post in site.posts %}
+- [{{ post.title }}]({{ post.url | absolute_url }}): {{ post.excerpt | strip_html | strip_newlines | strip }}
+{%- endfor %}
+
+## Páginas
+
+- [Início]({{ '/' | absolute_url }}): lista dos posts.
+- [Sobre]({{ '/sobre/' | absolute_url }}): apresentação e contato.
+- [Feed Atom]({{ '/feed.xml' | absolute_url }}): conteúdo dos posts.
+
+## Currículo
+
+- [Portfólio](https://mauriciobelusso.dev/): destaques, experiência e stack.
+- [Histórico completo em português](https://mauriciobelusso.dev/career.pt-BR.md): currículo em Markdown.
+- [Full career history in English](https://mauriciobelusso.dev/career.en.md): résumé in Markdown.
+
+## Contato
+
+- [LinkedIn](https://www.linkedin.com/in/mauriciobelusso)
+- [GitHub](https://github.com/mauriciobelusso)

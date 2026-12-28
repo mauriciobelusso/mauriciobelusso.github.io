@@ -17,6 +17,7 @@ Do not invent an employer, date, metric, tool, or credential. A post may explain
 | `_posts/` | Articles. Portuguese. Front matter `title`, `date`, `tags`, `excerpt`. |
 | `_layouts/post.html` | Post chrome: back link, date, title, tags. Uses the theme `default` layout. |
 | `sobre.md` | About page. No résumé. One link to https://mauriciobelusso.dev. |
+| `llms.txt` | Site map for LLMs. Liquid lists `site.posts`, so a new post appears by itself. |
 
 `CNAME` is `blog.mauriciobelusso.dev`.
 
