@@ -7,9 +7,11 @@ tags:
 excerpt: A operação publica layouts de notificação sem alteração de código nem deploy; o motor substitui as variáveis do modelo.
 ---
 
-Documentos de notificação levavam semanas para mudar, porque cada layout novo era código: passava por revisão e só saía num deploy.
+Mudar um documento de notificação levava semanas. O layout era código, num pacote só e sem branches efêmeras, e o pedido entrava na fila com outras demandas prioritárias.
 
-Para tirar o texto desse caminho, o motor passou a tratar o layout como dado. A operação publica o modelo. O motor lê esse modelo, substitui as variáveis e gera o arquivo. Trocar um parágrafo deixa de exigir commit, porque o código que permanece muda pouco e o texto muda sempre.
+As variáveis já existiam. Só que quem montava o layout era o dev, e assim elas faziam pouco sentido: qualquer mudança no texto continuava passando por ele.
+
+O que mudou foi quem publica. O motor passou a tratar o layout como dado: a operação publica o modelo, e o motor lê, substitui as variáveis e gera o arquivo. Trocar um parágrafo deixou de exigir commit.
 
 Esse modelo publicado guarda marcadores no lugar do texto que muda:
 

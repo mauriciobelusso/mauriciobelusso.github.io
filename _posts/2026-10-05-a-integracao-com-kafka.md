@@ -5,7 +5,7 @@ date: 2026-10-05 21:40:00 -0300
 tags:
   - Kafka
   - AWS
-excerpt: As bibliotecas novas já vêm com o produtor idempotente. O processo usa outbox e inbox. Ainda é preciso definir a permissão na AWS e medir se Kafka vale a pena.
+excerpt: As bibliotecas novas já vêm com o produtor idempotente. O processo usa outbox para enviar ao Kafka e inbox para receber a resposta por webhook. Ainda é preciso definir a permissão na AWS e medir se Kafka vale a pena.
 ---
 
 Integrei um processo com Kafka. As bibliotecas novas já vêm com o produtor idempotente, que evita que um reenvio do cliente grave a mesma mensagem duas vezes. A configuração que está no ar precisa ser esta, não só o padrão da biblioteca:
@@ -18,7 +18,7 @@ max.in.flight.requests.per.connection=5
 
 `acks=all` é exigência do produtor idempotente, e mais de cinco pedidos em voo também quebra esse modo. Essa configuração cobre o reenvio do cliente para o cluster. Não cobre o processo: gravar a mudança e publicar a mensagem ainda podem se separar, e o processo publica de novo.
 
-O par que fecha essa separação é outbox na saída e inbox na entrada. O outbox grava a mensagem na mesma transação da mudança. Um publicador lê essa tabela e envia ao tópico. Se ele marca a linha como enviada só depois do envio, uma falha no meio publica de novo. O inbox do outro lado descarta essa repetição.
+O par que fecha essa separação é outbox na saída e inbox na entrada. O outbox grava a mensagem na mesma transação da mudança, e um publicador lê essa tabela e envia ao tópico. Como ele só marca a linha depois do envio, uma falha no meio publica de novo.
 
 ```java
 @Transactional
@@ -32,6 +32,8 @@ void publicar(Registro pendente) {
     outbox.marcarEnviado(pendente.id());
 }
 ```
+
+A resposta volta por webhook, e é ali que fica o inbox. Se a mesma resposta chega duas vezes, o id já está gravado e a segunda não tem efeito:
 
 ```java
 @Transactional
