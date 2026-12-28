@@ -31,4 +31,4 @@ gerarArquivo(texto);
 ```
 {% endraw %}
 
-Com esse fluxo, a operação tem autonomia para publicar layouts de notificação sem alteração de código nem deploy. O motor continua substituindo as variáveis do modelo; esse fluxo vale para o documento de notificação, não para qualquer arquivo da empresa.
+Hoje a operação publica o layout e o motor faz o resto.
